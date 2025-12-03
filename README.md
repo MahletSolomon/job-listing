@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Listing
+
+A statically seeded job board built with the Next.js App Router. The UI highlights curated volunteer and early-career opportunities, showcases rich job details, and uses type-safe data models so the list and the detail pages stay in sync.
+
+## Tech Stack
+- Next.js 16 (App Router, Server Components, automatic routing)
+- React 19 with the React Compiler preset
+- TypeScript for strict typing of job data (`src/types/type.ts`)
+- Tailwind CSS v4 via the new `@tailwindcss/postcss` pipeline
+- Next/Image for optimized SVG/PNG company avatars
+
+## Features
+- Responsive catalog page (`src/app/page.tsx`) showing every role with tags, description preview, and hover states.
+- Dynamic detail route (`src/app/jobs/[slug]/page.tsx`) that derives slugs from job titles and renders the full brief through the `JobDetail` component.
+- Centralized, strongly typed dataset (`src/data/jobs.ts`) that augments each posting with display tags and image metadata at build time.
+- Reusable UI primitives (`src/components/jobCard.tsx`, `src/components/jobDetail.tsx`, `src/components/Icons.tsx`) that keep layout logic separate from data.
+- Zero-config styling through Tailwind CSS v4, keeping styles colocated in JSX and `src/app/globals.css`.
+
+## Screenshots
+
+![Opportunities page preview](src/public/images/Screenshot%20(958).png)
+
+![Description page preview](src/public/images/Screenshot%20(957).png)
+
 
 ## Getting Started
+### Prerequisites
+- Node.js 20+ (aligns with Next.js 16 requirements)
+- npm 10+ (comes with modern Node installs)
 
-First, run the development server:
-
+### Installation
 ```bash
+# install dependencies
+npm install
+
+# start the local dev server on http://localhost:3000
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Production Build
+```bash
+npm run build   # generates the optimized Next.js output
+npm start       # serves the build locally
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
+| Command        | Description                                      |
+| -------------- | ------------------------------------------------ |
+| `npm run dev`  | Starts the development server with hot reload.   |
+| `npm run build`| Creates an optimized production build.           |
+| `npm start`    | Runs the compiled app with `next start`.         |
+| `npm run lint` | Lints the project with the Next.js ESLint config.|
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
+```
+src/
+├─ app/
+│  ├─ globals.css          # Tailwind layer + design tokens
+│  ├─ layout.tsx           # Root layout + fonts
+│  ├─ page.tsx             # Opportunities list page
+│  └─ jobs/[slug]/page.tsx # Dynamic job detail route
+├─ components/
+│  ├─ Icons.tsx
+│  ├─ jobCard.tsx
+│  └─ jobDetail.tsx
+├─ data/
+│  └─ jobs.ts              # Source-of-truth dataset + image map
+└─ types/
+	└─ type.ts              # TypeScript interfaces for data safety
+```
 
-## Learn More
+## Working With Job Data
+1. Define the job shape in `src/types/type.ts` if you need new fields.
+2. Add or edit entries inside `src/data/jobs.ts`. Each posting automatically:
+	- receives display tags based on its title, and
+	- is linked to a local image via `IMAGE_MAP`.
+3. Slugs are generated with `createSlug(title)` in `src/app/jobs/[slug]/page.tsx`, so keep titles unique to avoid collisions.
+4. Images live under `public/images` and are imported directly for Next/Image optimization.
 
-To learn more about Next.js, take a look at the following resources:
+## Ideas for Next Iteration
+- Wire the listings to a headless CMS or REST API instead of static JSON.
+- Add filtering, search, and sorting controls (location, tags, job type, deadlines).
+- Persist applications or favorites per user with local storage or a backend.
+- Internationalize copy via Next.js i18n routing.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Feel free to adapt this starter by swapping in your own jobs dataset, re-skinning the Tailwind tokens, or layering in authentication and application workflows.
